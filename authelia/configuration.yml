@@ -10,11 +10,11 @@ server:
 log:
   level: 'info'
 
-identity_validation:
-  reset_password:
-    disable: true
-
 authentication_backend:
+  password_reset:
+    disable: true
+  password_change:
+    disable: true
   file:
     path: '/config/users_database.yml'
     watch: true
@@ -24,7 +24,10 @@ authentication_backend:
         variant: 'argon2id'
 
 access_control:
-  default_policy: 'one_factor'
+  default_policy: 'deny'
+  rules:
+    - domain: '*.devops.forageek.com'
+      policy: 'one_factor'
 
 session:
   secret: ''

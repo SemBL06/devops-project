@@ -75,8 +75,8 @@ services:
       AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:?Set AUTHELIA_SESSION_SECRET in .env}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:?Set AUTHELIA_STORAGE_ENCRYPTION_KEY in .env}
     volumes:
-      - ./authelia/configuration.yml:/config/configuration.yml:ro
-      - ./data/authelia/users_database.yml:/config/users_database.yml:ro
+      - ./authelia/configuration.yml:/config/configuration.yml
+      - ./data/authelia/users_database.yml:/config/users_database.yml
       - ./data/authelia:/data
     networks: [proxy]
     labels:
