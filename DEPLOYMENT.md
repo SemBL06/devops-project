@@ -41,20 +41,22 @@ cp .env.example .env
 nano .env
 ```
 
-Vul alle `required` velden in `.env` vooraf in. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. Vul `AUTHELIA_ADMIN_PASSWORD_HASH` en `AUTHELIA_GUEST_PASSWORD_HASH` in met Authelia-compatibele Argon2id-hashes.
+Vul alle `required` velden in `.env` vooraf in, inclusief `AUTHELIA_ADMIN_EMAIL` en `AUTHELIA_GUEST_EMAIL`. Deze e-mailadressen worden als OIDC-claim aan WordPress geleverd. `AUTHELIA_ADMIN_DISPLAYNAME` en `AUTHELIA_GUEST_DISPLAYNAME` zijn optioneel; zonder waarde gebruikt bootstrap `Admin` en `Guest`. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. Vul `AUTHELIA_ADMIN_PASSWORD_HASH` en `AUTHELIA_GUEST_PASSWORD_HASH` in met Authelia-compatibele Argon2id-hashes.
 Bijvoorbeeld:
 
 ```bash
 docker run --rm -it authelia/authelia:latest authelia crypto hash generate argon2
 ```
 
-Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
+Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`, inclusief e-mail en weergavenaam. Het bestand wordt bij elke bootstrap opnieuw gegenereerd; wijzig deze accountgegevens in `.env` in plaats van het gegenereerde bestand. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
 
 Maak ook een willekeurige Linkwarden OIDC-clientsecret en de Authelia PBKDF2-SHA512-digest ervan. Voer dit commando uit en zet de getoonde `Password` in `LINKWARDEN_AUTHELIA_CLIENT_SECRET` en de `Digest` (tussen enkele quotes) in `LINKWARDEN_AUTHELIA_CLIENT_SECRET_HASH` in `.env`:
 
 ```bash
 docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986
 ```
+
+Genereer op dezelfde manier een aparte WordPress OIDC-clientsecret en digest. Zet `Password` in `WORDPRESS_AUTHELIA_CLIENT_SECRET` en de `Digest` (tussen enkele quotes) in `WORDPRESS_AUTHELIA_CLIENT_SECRET_HASH` in `.env`. Gebruik nooit hetzelfde geheim voor beide clients.
 
 Bootstrap maakt een OIDC-HMAC-secret en een RSA-2048 ondertekeningssleutel aan in `data/authelia/secrets/` als deze nog niet bestaan. Bewaar deze map in back-ups; de sleutel moet stabiel blijven zodat bestaande OIDC-sessies/tokens valide blijven.
 
@@ -68,15 +70,15 @@ De bootstrap controleert Docker Compose, verplichte configuratie en de rclone-re
 
 ## Eerste app-configuratie
 
-- **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, WordPress, Uptime Kuma en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
+- **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, Uptime Kuma en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
 - **Linkwarden**: aanmelding verloopt via de Authelia-knop met OpenID Connect; lokale wachtwoordaanmelding is uitgeschakeld. Authelia maakt de eerste Linkwarden-account aan wanneer je de eerste keer inlogt. Linkwarden staat niet achter ForwardAuth zodat de OIDC-callback rechtstreeks bij de applicatie aankomt.
-- **WordPress**: open de hostname en voltooi de WordPress-installatie. WordPress heeft eigen accountauthenticatie; de database staat alleen op het interne Compose-netwerk.
+- **WordPress**: open de hostname en voltooi de installatie. Publieke pagina's zijn toegankelijk zonder Authelia; WordPress beschermt `/wp-admin` met zijn eigen sessie. Installeer in WordPress de plugin **OpenID Connect Generic Client** van daggerhart. Stel bij **Settings → OpenID Connect Client** de loginmethode in op de OpenID Connect-knop, en configureer client-ID `wordpress`, het `WORDPRESS_AUTHELIA_CLIENT_SECRET`, scope `openid profile email offline_access`, endpoints `https://authelia.devops.forageek.com/api/oidc/{authorization,userinfo,token}`, identity key `sub`, nickname key `preferred_username`, email `{email}` en display name `{name}`. Schakel SSL-verificatie niet uit, zet refresh tokens aan en schakel lokale WordPress-wachtwoordaanmelding uit nadat SSO is bevestigd. De toegestane callback is `https://wordpress.devops.forageek.com/wp-admin/admin-ajax.php?action=openid-connect-authorize`. De database blijft alleen bereikbaar op het interne Compose-netwerk.
 - **Uptime Kuma**: maak de beheerder aan bij de eerste opening. De opslag gebruikt een lokale volume-map, geschikt voor SQLite-locking.
 - **WiGLE**: CSV-bestanden worden door de browser verwerkt en niet naar de server opgeslagen.
 - **Cloudflare DDNS**: controleer logs met `docker compose logs -f cloudflare-ddns`. De container werkt alleen het bestaande wildcard-A-record bij. Voeg geen AAAA-record toe tenzij je IPv6 afzonderlijk configureert.
 - **Excalidraw**: de self-hosted image is een editor; delen, samenwerking en serveropslag zijn niet beschikbaar. Exporteer tekeningen vanuit de browser.
 
-Authelia verwerkt de login centraal vóór de applicaties. De loginportal blijft bereikbaar op het Authelia-subdomein; de architectuurpagina is publiek. WordPress behoudt daarnaast zijn eigen WordPress-login.
+Authelia verwerkt de login centraal vóór afgeschermde applicaties en levert OIDC-aanmelding voor Linkwarden en WordPress. De WordPress-site blijft publiek bereikbaar; WordPress-login via `/wp-login.php` gebruikt Authelia. De architectuurpagina is publiek.
 
 ## Back-ups, herstel en updates
 
