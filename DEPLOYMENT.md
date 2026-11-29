@@ -33,10 +33,6 @@ Bekijk de documentatie: [RClone documentatie](https://rclone.org/downloads/#scri
 
 #### Configuratie
 
-Dit is een moeilijker gedeelte.
-
--- VERDER WERKEN!
-
 Clone deze repository naar bijvoorbeeld `/opt/devops-stack`.
 
 ```bash
@@ -45,7 +41,14 @@ cp .env.example .env
 nano .env
 ```
 
-Vul alle `required` velden in `.env` vooraf in. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. Vul `AUTHELIA_ADMIN_PASSWORD_HASH` en `AUTHELIA_GUEST_PASSWORD_HASH` in met Authelia-compatibele Argon2id-hashes. Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
+Vul alle `required` velden in `.env` vooraf in. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. Vul `AUTHELIA_ADMIN_PASSWORD_HASH` en `AUTHELIA_GUEST_PASSWORD_HASH` in met Authelia-compatibele Argon2id-hashes.
+Bijvoorbeeld:
+
+```bash
+docker run --rm -it authelia/authelia:latest authelia crypto hash generate argon2
+```
+
+Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
 
 Start alle containers met één commando:
 
