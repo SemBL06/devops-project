@@ -9,7 +9,7 @@
       content="Diensten, technische keuzes en deployment van mijn self-hosted DevOps-stack."
     />
     <title>DevOps Stack — Diensten en deployment</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="hero">
@@ -21,7 +21,9 @@
           beschrijft wat elke dienst doet, waarom ze in de stack zit en hoe de
           deployment werkt.
         </p>
-        <a class="button" href="#diensten">Bekijk de diensten <span aria-hidden="true">↓</span></a>
+        <a class="button" href="#diensten"
+          >Bekijk de diensten <span aria-hidden="true">↓</span></a
+        >
         <div class="hero__meta">
           <span><i class="pulse"></i> Docker Compose</span>
           <span>Ubuntu-thuisserver</span>
@@ -43,41 +45,62 @@
             publiek bereikbaar.
           </p>
         </div>
-        <div class="flow" role="img" aria-label="Internet via Cloudflare DNS naar Traefik, Authelia en apps; databases blijven op interne netwerken.">
+        <div
+          class="flow"
+          role="img"
+          aria-label="Internet via Cloudflare DNS naar Traefik, Authelia en apps; databases blijven op interne netwerken."
+        >
           <div class="flow-node flow-node--browser">
-            <span class="node-icon">↗</span><strong>Internet</strong><small>Wildcard-DNS</small>
+            <span class="node-icon">↗</span><strong>Internet</strong
+            ><small>Wildcard-DNS</small>
           </div>
           <div class="flow-link"><span>HTTPS · 443</span></div>
           <div class="flow-node flow-node--proxy">
-            <span class="node-icon">⇄</span><strong>Traefik</strong><small>TLS · router</small>
+            <span class="node-icon">⇄</span><strong>Traefik</strong
+            ><small>TLS · router</small>
           </div>
           <div class="flow-branches">
             <div class="branch">
               <span class="branch-line"></span>
               <div class="flow-node flow-node--identity">
-                <span class="node-icon">◈</span><strong>Authelia</strong><small>Login · ForwardAuth</small>
+                <span class="node-icon">◈</span><strong>Authelia</strong
+                ><small>Login · ForwardAuth</small>
               </div>
             </div>
             <div class="branch">
               <span class="branch-line"></span>
               <div class="flow-node flow-node--app">
-                <span class="node-icon">▦</span><strong>Applicaties</strong><small>Eigen en zelfgehost</small>
+                <span class="node-icon">▦</span><strong>Applicaties</strong
+                ><small>Eigen en zelfgehost</small>
               </div>
               <span class="branch-line branch-line--db"></span>
               <div class="flow-node flow-node--db">
-                <span class="node-icon">▤</span><strong>Databases</strong><small>Interne netwerken</small>
+                <span class="node-icon">▤</span><strong>Databases</strong
+                ><small>Interne netwerken</small>
               </div>
             </div>
           </div>
         </div>
         <div class="notes">
-          <p><b>Toegang</b> Admin en guest melden aan via dezelfde Authelia-login.</p>
-          <p><b>Netwerk</b> Alleen TCP-poort 80 en 443 zijn publiek doorgestuurd.</p>
-          <p><b>Back-up</b> Lokale snapshots worden naar versleutelde cloudopslag gekopieerd.</p>
+          <p>
+            <b>Toegang</b> Admin en guest melden aan via dezelfde
+            Authelia-login.
+          </p>
+          <p>
+            <b>Netwerk</b> Alleen TCP-poort 80 en 443 zijn publiek doorgestuurd.
+          </p>
+          <p>
+            <b>Back-up</b> Lokale snapshots worden naar versleutelde cloudopslag
+            gekopieerd.
+          </p>
         </div>
       </section>
 
-      <section class="section services" id="diensten" aria-labelledby="services-title">
+      <section
+        class="section services"
+        id="diensten"
+        aria-labelledby="services-title"
+      >
         <div class="section-heading">
           <p class="eyebrow">01 / DIENSTEN</p>
           <h2 id="services-title">Wat draait er?</h2>
@@ -90,122 +113,385 @@
 
         <div class="service-list">
           <article class="service-detail service-detail--featured" id="wigle">
-            <div class="service-detail__title"><span class="service-mark">⌁</span><div><p class="service-url">wigle.devops.forageek.com</p><h3>WiGLE CSV Viewer</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">⌁</span>
+              <div>
+                <a class="service-url" href="https://wigle.devops.forageek.com" target="_blank" rel="noopener noreferrer">wigle.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>WiGLE CSV Viewer</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een eigen webapp om WiGLE-CSV-bestanden te bekijken, filteren en exporteren.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>De CSV-verwerking gebeurt volledig in de browser. De server bewaart de bestanden niet. De app is zelf geschreven en wordt via Traefik en Authelia aangeboden.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een eigen webapp om WiGLE-CSV-bestanden te bekijken, filteren
+                  en exporteren.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  De CSV-verwerking gebeurt volledig in de browser. De server
+                  bewaart de bestanden niet. De app is zelf geschreven en wordt
+                  via Traefik en Authelia aangeboden.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="wordpress">
-            <div class="service-detail__title"><span class="service-mark">W</span><div><p class="service-url">wordpress.devops.forageek.com</p><h3>WordPress</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">W</span>
+              <div>
+                <a class="service-url" href="https://wordpress.devops.forageek.com" target="_blank" rel="noopener noreferrer">wordpress.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>WordPress</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een contentmanagementsysteem om websites en pagina’s te publiceren.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>WordPress gebruikt MariaDB. De database is alleen bereikbaar op een intern Compose-netwerk. Authelia staat vóór de WordPress-login.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een contentmanagementsysteem om websites en pagina’s te
+                  publiceren.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  WordPress gebruikt MariaDB. De database is alleen bereikbaar
+                  op een intern Compose-netwerk. Authelia staat vóór de
+                  WordPress-login.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="uptime">
-            <div class="service-detail__title"><span class="service-mark">◉</span><div><p class="service-url">uptime.devops.forageek.com</p><h3>Uptime Kuma</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">◉</span>
+              <div>
+                <a class="service-url" href="https://uptime.devops.forageek.com" target="_blank" rel="noopener noreferrer">uptime.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>Uptime Kuma</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een statuspagina en monitor om de beschikbaarheid van services en endpoints op te volgen.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>De lokale data staat in een persistente map. De service is via Authelia afgeschermd en kan de publieke endpoints controleren.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een statuspagina en monitor om de beschikbaarheid van services
+                  en endpoints op te volgen.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  De lokale data staat in een persistente map. De service is via
+                  Authelia afgeschermd en kan de publieke endpoints controleren.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="linkwarden">
-            <div class="service-detail__title"><span class="service-mark">↗</span><div><p class="service-url">linkwarden.devops.forageek.com</p><h3>Linkwarden</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">↗</span>
+              <div>
+                <a class="service-url" href="https://linkwarden.devops.forageek.com" target="_blank" rel="noopener noreferrer">linkwarden.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>Linkwarden</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een webapp om links op te slaan en terug te vinden.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>Linkwarden gebruikt PostgreSQL voor de applicatiedata en Meilisearch voor zoeken. Beide zijn alleen intern bereikbaar. Authelia beschermt de proxyroute; Linkwarden behoudt daarnaast zijn eigen applicatieaccounts. Er is geen aparte OIDC-configuratie nodig.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>Een webapp om links op te slaan en terug te vinden.</p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  Linkwarden gebruikt PostgreSQL voor de applicatiedata en
+                  Meilisearch voor zoeken. Beide zijn alleen intern bereikbaar.
+                  Authelia beschermt de proxyroute; Linkwarden behoudt daarnaast
+                  zijn eigen applicatieaccounts. Er is geen aparte
+                  OIDC-configuratie nodig.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="excalidraw">
-            <div class="service-detail__title"><span class="service-mark">✳</span><div><p class="service-url">excalidraw.devops.forageek.com</p><h3>Excalidraw</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">✳</span>
+              <div>
+                <a class="service-url" href="https://excalidraw.devops.forageek.com" target="_blank" rel="noopener noreferrer">excalidraw.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>Excalidraw</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een editor om diagrammen en schetsen te tekenen.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>Deze zelfgehoste editie heeft geen serveropslag of samenwerking. Tekeningen moeten vanuit de browser worden geëxporteerd. Toegang wordt gecontroleerd door Authelia.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>Een editor om diagrammen en schetsen te tekenen.</p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  Deze zelfgehoste editie heeft geen serveropslag of
+                  samenwerking. Tekeningen moeten vanuit de browser worden
+                  geëxporteerd. Toegang wordt gecontroleerd door Authelia.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="authelia">
-            <div class="service-detail__title"><span class="service-mark">◈</span><div><p class="service-url">authelia.devops.forageek.com</p><h3>Authelia</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">◈</span>
+              <div>
+                <a class="service-url" href="https://authelia.devops.forageek.com" target="_blank" rel="noopener noreferrer">authelia.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>Authelia</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een centrale login en toegangscontrole vóór de webapplicaties.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>De accounts admin en guest staan in een bestand met wachtwoordhashes uit `.env`. Traefik gebruikt ForwardAuth. De instellingen staan in configuratiebestanden; gebruikersbeheer via een webconfiguratie is niet nodig. SQLite bewaart de lokale Authelia-status.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een centrale login en toegangscontrole vóór de webapplicaties.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  De accounts admin en guest staan in een bestand met
+                  wachtwoordhashes uit `.env`. Traefik gebruikt ForwardAuth. De
+                  instellingen staan in configuratiebestanden; gebruikersbeheer
+                  via een webconfiguratie is niet nodig. SQLite bewaart de
+                  lokale Authelia-status.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="architecture">
-            <div class="service-detail__title"><span class="service-mark">⌘</span><div><p class="service-url">architecture.devops.forageek.com</p><h3>Architectuurpagina</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">⌘</span>
+              <div>
+                <a class="service-url" href="https://architecture.devops.forageek.com" target="_blank" rel="noopener noreferrer">architecture.devops.forageek.com <span aria-hidden="true">↗</span></a>
+                <h3>Architectuurpagina</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een statische pagina met uitleg over de diensten, technische keuzes en deployment.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>Nginx serveert alleen de HTML- en CSS-bestanden. De pagina blijft publiek bereikbaar en telt mee als een van de publieke diensten.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een statische pagina met uitleg over de diensten, technische
+                  keuzes en deployment.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  Nginx serveert alleen de HTML- en CSS-bestanden. De pagina
+                  blijft publiek bereikbaar en telt mee als een van de publieke
+                  diensten.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="traefik">
-            <div class="service-detail__title"><span class="service-mark">⇄</span><div><p class="service-url">reverse proxy · intern netwerk</p><h3>Traefik</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">⇄</span>
+              <div>
+                <p class="service-url">reverse proxy · intern netwerk</p>
+                <h3>Traefik</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>Een reverse proxy die HTTPS-verkeer op basis van hostnaam naar de juiste container routeert.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>Traefik verkrijgt wildcardcertificaten via Let’s Encrypt DNS-01 en Cloudflare. Een beperkte Docker-socketproxy geeft Traefik containerinformatie zonder rechtstreekse schrijfrechten op de Docker-socket.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  Een reverse proxy die HTTPS-verkeer op basis van hostnaam naar
+                  de juiste container routeert.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  Traefik verkrijgt wildcardcertificaten via Let’s Encrypt
+                  DNS-01 en Cloudflare. Een beperkte Docker-socketproxy geeft
+                  Traefik containerinformatie zonder rechtstreekse
+                  schrijfrechten op de Docker-socket.
+                </p>
+              </div>
             </div>
           </article>
 
           <article class="service-detail" id="ddns">
-            <div class="service-detail__title"><span class="service-mark">↻</span><div><p class="service-url">Cloudflare · wildcard-A-record</p><h3>Cloudflare DDNS</h3></div></div>
+            <div class="service-detail__title">
+              <span class="service-mark">↻</span>
+              <div>
+                <p class="service-url">Cloudflare · wildcard-A-record</p>
+                <h3>Cloudflare DDNS</h3>
+              </div>
+            </div>
             <div class="detail-grid">
-              <div><h4>algemeen doel</h4><p>De DDNS-container houdt het DNS-record voor het wisselende publieke thuisadres actueel.</p></div>
-              <div><h4>motivatie</h4><p class="pending-copy">Persoonlijke motivatie: aan te vullen met mijn eigen gebruikservaring.</p></div>
-              <div><h4>technische opmerkingen</h4><p>De container werkt het bestaande wildcard-A-record elke vijf minuten bij met een beperkte Cloudflare-token. De DNS-records staan op DNS-only; inkomende verbindingen gaan via de router naar poort 80 en 443.</p></div>
+              <div>
+                <h4>algemeen doel</h4>
+                <p>
+                  De DDNS-container houdt het DNS-record voor het wisselende
+                  publieke thuisadres actueel.
+                </p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p class="pending-copy">
+                  Persoonlijke motivatie: aan te vullen met mijn eigen
+                  gebruikservaring.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  De container werkt het bestaande wildcard-A-record elke vijf
+                  minuten bij met een beperkte Cloudflare-token. De DNS-records
+                  staan op DNS-only; inkomende verbindingen gaan via de router
+                  naar poort 80 en 443.
+                </p>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
-      <section class="section deployment" id="deployment" aria-labelledby="deployment-title">
+      <section
+        class="section deployment"
+        id="deployment"
+        aria-labelledby="deployment-title"
+      >
         <div class="section-heading">
           <p class="eyebrow">02 / DEPLOYMENT</p>
           <h2 id="deployment-title">Van configuratie tot herstel</h2>
-          <p>De projectroot bevat de Compose-stack, eigen applicatie, configuratie en beheercommando’s.</p>
+          <p>
+            De projectroot bevat de Compose-stack, eigen applicatie,
+            configuratie en beheercommando’s.
+          </p>
         </div>
         <div class="deployment-grid">
           <article>
-            <span class="step">01</span><h3>Server en bereikbaarheid</h3>
-            <p>De containers draaien op een Ubuntu-thuisserver die ik zelf beheer. Cloudflare DDNS past het wildcard-A-record aan wanneer het publieke IP wijzigt. De router stuurt TCP 80 en 443 door naar de server. Traefik forceert HTTPS en vraagt wildcardcertificaten aan met DNS-01.</p>
+            <span class="step">01</span>
+            <h3>Server en bereikbaarheid</h3>
+            <p>
+              De containers draaien op een Ubuntu-thuisserver die ik zelf
+              beheer. Cloudflare DDNS past het wildcard-A-record aan wanneer het
+              publieke IP wijzigt. De router stuurt TCP 80 en 443 door naar de
+              server. Traefik forceert HTTPS en vraagt wildcardcertificaten aan
+              met DNS-01.
+            </p>
           </article>
           <article>
-            <span class="step">02</span><h3>Netwerken en data</h3>
-            <p>Alleen Traefik publiceert poorten. Applicaties delen het proxy-netwerk; databases zitten daarnaast op afzonderlijke interne Compose-netwerken. WordPress gebruikt MariaDB en Linkwarden PostgreSQL plus Meilisearch. Authelia gebruikt een lokale SQLite-database.</p>
+            <span class="step">02</span>
+            <h3>Netwerken en data</h3>
+            <p>
+              Alleen Traefik publiceert poorten. Applicaties delen het
+              proxy-netwerk; databases zitten daarnaast op afzonderlijke interne
+              Compose-netwerken. WordPress gebruikt MariaDB en Linkwarden
+              PostgreSQL plus Meilisearch. Authelia gebruikt een lokale
+              SQLite-database.
+            </p>
           </article>
           <article>
-            <span class="step">03</span><h3>Starten en bijwerken</h3>
-            <p>De configuratie staat in Git en wordt met Docker Compose uitgerold. Voor de eerste start vul ik `.env` in en voer ik het bootstrap-script uit. Systemd-timers plannen dagelijkse back-ups en wekelijkse updates; er is geen CI/CD-pipeline geconfigureerd.</p>
+            <span class="step">03</span>
+            <h3>Starten en bijwerken</h3>
+            <p>
+              De configuratie staat in Git en wordt met Docker Compose
+              uitgerold. Voor de eerste start vul ik `.env` in en voer ik het
+              bootstrap-script uit. Systemd-timers plannen dagelijkse back-ups
+              en wekelijkse updates; er is geen CI/CD-pipeline geconfigureerd.
+            </p>
             <code>./scripts/bootstrap.sh</code>
           </article>
           <article>
-            <span class="step">04</span><h3>Back-up en herstel</h3>
-            <p>Back-ups bevatten database-dumps, persistente servicegegevens en deploymentbestanden. Snapshots worden lokaal bewaard en via rclone naar een versleutelde cloudremote gekopieerd. Een aparte gemounte schijf kan worden ingesteld via <code>BACKUP_MOUNT</code> en <code>BACKUP_ROOT</code>, maar is optioneel. Retentie: 30 dagelijkse en 12 maandelijkse snapshots.</p>
+            <span class="step">04</span>
+            <h3>Back-up en herstel</h3>
+            <p>
+              Back-ups bevatten database-dumps, persistente servicegegevens en
+              deploymentbestanden. Snapshots worden lokaal bewaard en via rclone
+              naar een versleutelde cloudremote gekopieerd. Een aparte gemounte
+              schijf kan worden ingesteld via <code>BACKUP_MOUNT</code> en
+              <code>BACKUP_ROOT</code>, maar is optioneel. Retentie: 30
+              dagelijkse en 12 maandelijkse snapshots.
+            </p>
             <code>./scripts/backup.sh</code>
             <code>./scripts/recover.sh &lt;backup-id&gt;</code>
           </article>
         </div>
-        <p class="footnote">Excalidraw-tekeningen worden niet op de server opgeslagen en moeten vanuit de browser worden geëxporteerd.</p>
+        <p class="footnote">
+          Excalidraw-tekeningen worden niet op de server opgeslagen en moeten
+          vanuit de browser worden geëxporteerd.
+        </p>
       </section>
     </main>
 
     <footer>
       <span>DEVOPS PROJECT · FORAGEEK</span>
-      <a href="https://github.com/SemBL06/devops-project">Projectrepository ↗</a>
+      <a href="https://github.com/SemBL06/devops-project"
+        >Projectrepository ↗</a
+      >
     </footer>
   </body>
 </html>
