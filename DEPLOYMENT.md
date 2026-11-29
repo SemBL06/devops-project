@@ -50,6 +50,14 @@ docker run --rm -it authelia/authelia:latest authelia crypto hash generate argon
 
 Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
 
+Maak ook een willekeurige Linkwarden OIDC-clientsecret en de Authelia PBKDF2-SHA512-digest ervan. Voer dit commando uit en zet de getoonde `Password` in `LINKWARDEN_AUTHELIA_CLIENT_SECRET` en de `Digest` (tussen enkele quotes) in `LINKWARDEN_AUTHELIA_CLIENT_SECRET_HASH` in `.env`:
+
+```bash
+docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986
+```
+
+Bootstrap maakt een OIDC-HMAC-secret en een RSA-2048 ondertekeningssleutel aan in `data/authelia/secrets/` als deze nog niet bestaan. Bewaar deze map in back-ups; de sleutel moet stabiel blijven zodat bestaande OIDC-sessies/tokens valide blijven.
+
 Start alle containers met één commando:
 
 ```bash
@@ -60,8 +68,8 @@ De bootstrap controleert Docker Compose, verplichte configuratie en de rclone-re
 
 ## Eerste app-configuratie
 
-- **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, WordPress, Uptime Kuma, Linkwarden en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
-- **Linkwarden**: Authelia beschermt de site, maar Linkwarden behoudt zijn eigen applicatieaccounts. Maak het eerste account via de lokale aanmeldflow.
+- **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, WordPress, Uptime Kuma en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
+- **Linkwarden**: aanmelding verloopt via de Authelia-knop met OpenID Connect; lokale wachtwoordaanmelding is uitgeschakeld. Authelia maakt de eerste Linkwarden-account aan wanneer je de eerste keer inlogt. Linkwarden staat niet achter ForwardAuth zodat de OIDC-callback rechtstreeks bij de applicatie aankomt.
 - **WordPress**: open de hostname en voltooi de WordPress-installatie. WordPress heeft eigen accountauthenticatie; de database staat alleen op het interne Compose-netwerk.
 - **Uptime Kuma**: maak de beheerder aan bij de eerste opening. De opslag gebruikt een lokale volume-map, geschikt voor SQLite-locking.
 - **WiGLE**: CSV-bestanden worden door de browser verwerkt en niet naar de server opgeslagen.
