@@ -51,7 +51,7 @@ chmod 600 data/authelia/secrets/oidc_hmac_secret data/authelia/secrets/oidc_rsa_
 chmod 600 data/authelia/users_database.yml
 chmod 700 data data/traefik data/authelia data/authelia/secrets "$BACKUP_ROOT"
 chmod 600 .env
-docker compose --env-file .env run --rm --no-deps authelia config validate || fail 'Authelia configuration is invalid.'
+docker compose --env-file .env run --rm --no-deps authelia authelia config validate || fail 'Authelia configuration is invalid.'
 docker compose --env-file .env up -d --build --remove-orphans --wait --wait-timeout 300
 printf '\nStack is running. Open https://architecture.%s for service and setup instructions.\n' "$PROJECT_DOMAIN"
 printf 'Install daily backup and weekly update timers with: sudo ./scripts/install-timers.sh\n'
