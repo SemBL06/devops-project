@@ -238,9 +238,9 @@
                 <p>
                   Linkwarden gebruikt PostgreSQL voor de applicatiedata en
                   Meilisearch voor zoeken. Beide zijn alleen intern bereikbaar.
-                  Authelia beschermt de proxyroute; Linkwarden behoudt daarnaast
-                  zijn eigen applicatieaccounts. Er is geen aparte
-                  OIDC-configuratie nodig.
+                  Aanmelden verloopt via Authelia OpenID Connect; lokale
+                  wachtwoordaanmelding is uitgeschakeld. De OIDC-callback komt
+                  rechtstreeks bij Linkwarden aan, zonder ForwardAuth-proxy.
                 </p>
               </div>
             </div>
