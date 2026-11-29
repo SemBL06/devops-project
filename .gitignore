@@ -6,3 +6,5 @@ data/
 backups/
 *.log
 .DS_Store
+opdracht.md
+template.md

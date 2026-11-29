@@ -1,0 +1,43 @@
+theme: dark
+
+server:
+  address: 'tcp://0.0.0.0:9091/'
+  endpoints:
+    authz:
+      forward-auth:
+        implementation: 'ForwardAuth'
+
+log:
+  level: 'info'
+
+identity_validation:
+  reset_password:
+    disable: true
+
+authentication_backend:
+  file:
+    path: '/config/users_database.yml'
+    watch: true
+    password:
+      algorithm: 'argon2'
+      argon2:
+        variant: 'argon2id'
+
+access_control:
+  default_policy: 'one_factor'
+
+session:
+  secret: ''
+  cookies:
+    - domain: 'devops.forageek.com'
+      authelia_url: 'https://authelia.devops.forageek.com'
+      default_redirection_url: 'https://architecture.devops.forageek.com'
+
+storage:
+  encryption_key: ''
+  local:
+    path: '/data/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/data/notifications.txt'

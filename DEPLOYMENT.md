@@ -1,10 +1,10 @@
 # DevOps self-hostingstack
 
-De projectroot bevat één Docker Compose-stack voor Ubuntu: Traefik, Authentik, WiGLE CSV Viewer, WordPress/MariaDB, Uptime Kuma, Linkwarden/PostgreSQL/Meilisearch, Excalidraw en deze statische architectuurpagina.
+De projectroot bevat één Docker Compose-stack voor Ubuntu: Traefik, Authelia, WiGLE CSV Viewer, WordPress/MariaDB, Uptime Kuma, Linkwarden/PostgreSQL/Meilisearch, Excalidraw en deze statische architectuurpagina.
 
 ## Cloudflare vooraf instellen
 
-De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `excalidraw` en `authentik`, allemaal onder `devops.forageek.com`.
+De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `excalidraw` en `authelia`, allemaal onder `devops.forageek.com`.
 
 1. Maak een Cloudflare API-token voor Traefik met `Zone / DNS / Edit` en `Zone / Zone / Read`, beperkt tot zone `forageek.com`; zet dit in `CF_DNS_API_TOKEN`.
 2. Maak daarnaast een afzonderlijke token voor de DDNS-container met dezelfde beperkte zone-rechten. Zet deze in `CF_DDNS_API_TOKEN` en de Zone ID uit het domeinoverzicht in `CF_ZONE_ID`.
@@ -17,7 +17,27 @@ Deze hostnamen hebben twee labels vóór `forageek.com`. Cloudflare Universal SS
 
 ## Eenmalige installatie op Ubuntu
 
-Vereist: Docker Engine met Compose-plugin 2.17 of hoger, Git, `rclone`, `gzip` en `tar`. Clone deze repository naar bijvoorbeeld `/opt/devops-stack`.
+Vereist: Docker Engine met Compose-plugin 2.17 of hoger, Git, `rclone`, `gzip` en `tar`.
+
+### Docker Engine instaleren
+
+Volg de stappen van de officiële documentatie: [Docker Docs](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository)
+
+### Rclone
+
+Rclone is software om makkelijk je server te verbinden aan Cloud storage. In dit voorbeeld wordt gebruik gemaakt van Google Cloud.
+
+#### Installatie
+
+Bekijk de documentatie: [RClone documentatie](https://rclone.org/downloads/#script-download-and-install)
+
+#### Configuratie
+
+Dit is een moeilijker gedeelte.
+
+-- VERDER WERKEN!
+
+Clone deze repository naar bijvoorbeeld `/opt/devops-stack`.
 
 ```bash
 cd /opt/devops-stack
@@ -25,7 +45,7 @@ cp .env.example .env
 nano .env
 ```
 
-Vul alle `required` velden in `.env` vooraf in. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. De bootstrap vraagt geen e-mailadressen of app-wachtwoorden. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
+Vul alle `required` velden in `.env` vooraf in. Gebruik unieke waarden voor elke database en app-secret; `openssl rand -hex 32` maakt een geschikte willekeurige waarde. Vul `AUTHELIA_ADMIN_PASSWORD_HASH` en `AUTHELIA_GUEST_PASSWORD_HASH` in met Authelia-compatibele Argon2id-hashes. Zet elke hash tussen enkele quotes in `.env`, zodat de `$`-tekens behouden blijven. Bootstrap genereert daarmee de twee gebruikers in `data/authelia/users_database.yml`. De accounts krijgen dezelfde toegang tot alle afgeschermde apps. `.env` wordt genegeerd door Git en door het script op modus `600` gezet. Zet voor DDNS `DDNS_PUID`/`DDNS_PGID` op de eigenaar van de projectmap en laat `DISCORD_URI` leeg als je geen meldingen wilt.
 
 Start alle containers met één commando:
 
@@ -37,20 +57,19 @@ De bootstrap controleert Docker Compose, verplichte configuratie en de rclone-re
 
 ## Eerste app-configuratie
 
-- **Authentik**: `AUTHENTIK_BOOTSTRAP_EMAIL` en `AUTHENTIK_BOOTSTRAP_PASSWORD` leveren bij eerste start het `akadmin`-account. Verwijder de bootstrap-password uit `.env` nadat de eerste login is gelukt; de bootstrap vereist die alleen zolang Authentik nog geen database heeft. Maak daarna een gebruiker/groep en een Proxy Provider in modus **Forward auth (domain level)**, met als externe host `https://authentik.devops.forageek.com`. Koppel de provider aan de embedded outpost. De Traefik-middleware beveiligt WiGLE, WordPress, Uptime Kuma, Linkwarden en Excalidraw. De middlewareconfiguratie staat in `traefik/dynamic/authentik.yml`.
-- **Authentik**: `AUTHENTIK_BOOTSTRAP_EMAIL` en `AUTHENTIK_BOOTSTRAP_PASSWORD` leveren bij eerste start het `akadmin`-account. Verwijder de bootstrap-password uit `.env` nadat de eerste login is gelukt; de bootstrap vereist die alleen zolang Authentik nog geen database heeft. Maak daarna een gebruiker/groep en een Proxy Provider in modus **Forward auth (domain level)**, met als externe host `https://authentik.devops.forageek.com`. Maak een Authentik Application voor deze provider en koppel die aan de embedded outpost. De Traefik-middleware beveiligt WiGLE, WordPress, Uptime Kuma, Linkwarden en Excalidraw. De middlewareconfiguratie staat in `traefik/dynamic/authentik.yml`.
-- **Linkwarden OIDC**: maak in Authentik een OAuth2/OIDC-provider met slug `linkwarden` en redirect URI `https://linkwarden.devops.forageek.com/api/v1/auth/callback/oidc`; maak er een Application voor. Stel in `.env` de client-ID, client-secret en `LINKWARDEN_OIDC_ENABLED=true` in; herstart met `docker compose up -d linkwarden`. De issuer in Linkwarden is `https://authentik.devops.forageek.com/application/o/linkwarden` zonder afsluitende slash. Het eerste Linkwarden-account wordt beheerder, dus maak het eerste account zelf via OIDC nadat Authentik is ingesteld.
+- **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, WordPress, Uptime Kuma, Linkwarden en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
+- **Linkwarden**: Authelia beschermt de site, maar Linkwarden behoudt zijn eigen applicatieaccounts. Maak het eerste account via de lokale aanmeldflow.
 - **WordPress**: open de hostname en voltooi de WordPress-installatie. WordPress heeft eigen accountauthenticatie; de database staat alleen op het interne Compose-netwerk.
 - **Uptime Kuma**: maak de beheerder aan bij de eerste opening. De opslag gebruikt een lokale volume-map, geschikt voor SQLite-locking.
 - **WiGLE**: CSV-bestanden worden door de browser verwerkt en niet naar de server opgeslagen.
 - **Cloudflare DDNS**: controleer logs met `docker compose logs -f cloudflare-ddns`. De container werkt alleen het bestaande wildcard-A-record bij. Voeg geen AAAA-record toe tenzij je IPv6 afzonderlijk configureert.
 - **Excalidraw**: de self-hosted image is een editor; delen, samenwerking en serveropslag zijn niet beschikbaar. Exporteer tekeningen vanuit de browser.
 
-Authentik forward auth voor de apps werkt nadat de Forward Auth-provider/outpost in Authentik is aangemaakt. Authentik ondersteunt domain-level forward auth voor meerdere apps onder hetzelfde hoofddomein.[Authentik Forward Auth](https://docs.goauthentik.io/add-secure-apps/providers/proxy/) Linkwarden gebruikt daarnaast native OIDC zodra de providergegevens in `.env` zijn ingevuld. WordPress behoudt de eigen WordPress-login achter de centrale Authentik-toegang.
+Authelia verwerkt de login centraal vóór de applicaties. De loginportal blijft bereikbaar op het Authelia-subdomein; de architectuurpagina is publiek. WordPress behoudt daarnaast zijn eigen WordPress-login.
 
 ## Back-ups, herstel en updates
 
-De dagelijkse back-up bewaart PostgreSQL- en MariaDB-dumps, overige persistente data, deploymentbestanden en `.env` lokaal onder `BACKUP_ROOT` (standaard `./backups`) en kopieert de snapshot via rclone naar de crypt-remote. Een aparte schijf is optioneel. Als `BACKUP_MOUNT` wel is ingesteld, stopt het script veilig wanneer die schijf niet gemount is. Standaardretentie is 30 dagelijkse en 12 maandelijkse snapshots.
+De dagelijkse back-up bewaart PostgreSQL- en MariaDB-dumps, overige persistente data (inclusief Authelia’s SQLite-bestand), deploymentbestanden en `.env` lokaal onder `BACKUP_ROOT` (standaard `./backups`) en kopieert de snapshot via rclone naar de crypt-remote. Authentik-bestanden die eventueel nog op de host staan worden niet verwijderd, maar zijn niet meer nodig. Een aparte schijf is optioneel. Als `BACKUP_MOUNT` wel is ingesteld, stopt het script veilig wanneer die schijf niet gemount is. Standaardretentie is 30 dagelijkse en 12 maandelijkse snapshots.
 
 ```bash
 ./scripts/backup.sh
@@ -59,7 +78,7 @@ De dagelijkse back-up bewaart PostgreSQL- en MariaDB-dumps, overige persistente 
 ./scripts/update.sh
 ```
 
-Recovery vereist een exact snapshot-ID uit de map `BACKUP_ROOT`. Bij herstel vanuit rclone geef je `--remote` op of gebruik je het als de lokale snapshot ontbreekt. Herstel stopt de stack, vervangt persistentie, importeert alle database-dumps, start Compose opnieuw en wacht op healthchecks. Als een stack draait, maakt recovery eerst een veiligheidsback-up. De huidige data wordt vervangen door de gekozen snapshot.
+Recovery vereist een exact snapshot-ID uit de map `BACKUP_ROOT`. Bij herstel vanuit rclone geef je `--remote` op of gebruik je het als de lokale snapshot ontbreekt. Herstel stopt de stack, vervangt persistentie, importeert de database-dumps, start Compose opnieuw en wacht op healthchecks. Als een stack draait, maakt recovery eerst een veiligheidsback-up. De huidige data wordt vervangen door de gekozen snapshot. Snapshots van vóór de Authelia-migratie blijven bewaard, maar worden door deze versie niet hersteld.
 
 Installeer automatische schema’s eenmalig met rootrechten:
 

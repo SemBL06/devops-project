@@ -6,11 +6,11 @@ Deze projectroot is de Git-root en de deploymentroot. De WiGLE CSV Viewer staat 
 
 - Traefik reverse proxy met Let’s Encrypt DNS-01 via Cloudflare
 - Cloudflare DDNS-updater voor het wildcard-A-record, zodat wisselende thuis-IP-adressen worden bijgewerkt
-- Authentik identity provider
+- Authelia identity provider met twee file-backed accounts
 - WiGLE CSV Viewer, WordPress/MariaDB, Uptime Kuma, Linkwarden/PostgreSQL/Meilisearch en Excalidraw
 - Eigen statische architectuurpagina onder `site/`
 
-Alle apps gebruiken `app.devops.forageek.com`. Zie [README.md](README.md) voor Cloudflare-records, installatiestappen, authentik-configuratie en beheer.
+Alle apps gebruiken `app.devops.forageek.com`. Zie [README.md](README.md) voor Cloudflare-records, installatiestappen, Authelia-configuratie en beheer.
 
 ## Beheer
 

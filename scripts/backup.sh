@@ -28,12 +28,11 @@ timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
 snapshot="$BACKUP_ROOT/$timestamp"
 mkdir -m 700 "$snapshot"
 trap 'rm -rf "$snapshot"' ERR
-docker compose exec -T authentik-db pg_dump -U authentik -d authentik | gzip -1 > "$snapshot/authentik-postgres.sql.gz"
 docker compose exec -T linkwarden-db pg_dump -U postgres -d postgres | gzip -1 > "$snapshot/linkwarden-postgres.sql.gz"
 docker compose exec -T wordpress-db sh -lc 'mariadb-dump --single-transaction --routines --events -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' | gzip -1 > "$snapshot/wordpress-mariadb.sql.gz"
 tar -czf "$snapshot/project-and-data.tar.gz" \
   --exclude='./.git' --exclude='./backups' \
-  --exclude='./data/authentik/postgres' \
+  --exclude='./data/authentik' \
   --exclude='./data/linkwarden/postgres' \
   --exclude='./data/wordpress/database' \
   -C "$ROOT" .
