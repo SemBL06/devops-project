@@ -474,6 +474,50 @@
               </div>
             </div>
           </article>
+          <article class="service-detail" id="mealie">
+            <div class="service-detail__title">
+              <span class="service-mark">M</span>
+              <div>
+                <a
+                  class="service-url"
+                  href="https://mealie.devops.forageek.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >mealie.devops.forageek.com
+                  <span aria-hidden="true">↗</span></a
+                >
+                <h3>Mealie</h3>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div>
+                <h4>algemeen doel</h4>
+                <p>Een plaats voor al mijn recepten op te slagen.</p>
+              </div>
+              <div>
+                <h4>motivatie</h4>
+                <p>
+                  Ik gebruik vaak recepten van het internet, maar deze staan vol
+                  met advertenties en zijn niet snel meer terug te vinden.
+                  Daarom ben ik er fan van. De applicatie staat niet achter
+                  Authelia, omdat ik sommige recepten wil delen met anderen.
+                </p>
+              </div>
+              <div>
+                <h4>technische opmerkingen</h4>
+                <p>
+                  Traefik publiceert Mealie via
+                  <code>mealie.devops.forageek.com</code>. Aanmelden verloopt
+                  via Authelia OpenID Connect; de groep
+                  <code>admins</code> krijgt de beheerrol en
+                  <code>guests</code> de gebruikersrol. Nieuwe accounts worden
+                  bij de eerste SSO-login aangemaakt. De OIDC-callback gaat
+                  rechtstreeks naar Mealie, zonder ForwardAuth. De app-data
+                  staat persistent in <code>data/mealie</code>.
+                </p>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -509,8 +553,9 @@
               Alleen Traefik publiceert poorten. Applicaties delen het
               proxy-netwerk; databases zitten daarnaast op afzonderlijke interne
               Compose-netwerken. WordPress gebruikt MariaDB en Linkwarden
-              PostgreSQL plus Meilisearch. Authelia gebruikt een lokale
-              SQLite-database.
+              PostgreSQL plus Meilisearch. Mealie bewaart zijn app-data in een
+              persistente map. Authelia gebruikt een lokale SQLite-database en
+              levert OIDC voor Linkwarden, Mealie en WordPress.
             </p>
           </article>
           <article>
