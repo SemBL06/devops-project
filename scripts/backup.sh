@@ -55,7 +55,9 @@ done
 for id in "${ids[@]}"; do
   if [[ -z "${keep[$id]:-}" ]]; then
     rm -rf -- "$BACKUP_ROOT/$id"
-    rclone purge "$RCLONE_REMOTE/$id" || true
+    if ! rclone purge "$RCLONE_REMOTE/$id"; then
+      printf 'Warning: could not purge remote backup %s; local retention completed.\n' "$id" >&2
+    fi
   fi
 done
 trap - ERR

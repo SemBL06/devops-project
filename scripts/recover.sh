@@ -25,8 +25,13 @@ if [[ "$use_remote" == --remote || ! -d "$source_dir" ]]; then
   command -v rclone >/dev/null || { echo 'rclone is required to fetch this backup' >&2; exit 1; }
   mkdir -p "$work/snapshot"
   rclone copy "$RCLONE_REMOTE/$backup_id" "$work/snapshot"
-  source_dir="$work/snapshot"
+else
+  # Retention in the pre-recovery safety backup may prune the selected snapshot.
+  # Stage it before that backup so every restore input remains available.
+  mkdir -p "$work/snapshot"
+  cp -a "$source_dir/." "$work/snapshot/"
 fi
+source_dir="$work/snapshot"
 for file in linkwarden-postgres.sql.gz wordpress-mariadb.sql.gz project-and-data.tar.gz; do
   [[ -s "$source_dir/$file" ]] || { echo "Backup is incomplete: missing $file" >&2; exit 1; }
 done
