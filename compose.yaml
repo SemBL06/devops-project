@@ -219,6 +219,29 @@ services:
       - traefik.http.routers.linkwarden.tls.certresolver=cloudflare
       - traefik.http.services.linkwarden.loadbalancer.server.port=3000
 
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:${MEALIE_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      BASE_URL: https://mealie.${PROJECT_DOMAIN:-devops.forageek.com}
+      OIDC_AUTH_ENABLED: "true"
+      OIDC_SIGNUP_ENABLED: "true"
+      OIDC_CONFIGURATION_URL: https://authelia.${PROJECT_DOMAIN:-devops.forageek.com}/.well-known/openid-configuration
+      OIDC_CLIENT_ID: mealie
+      OIDC_CLIENT_SECRET: ${MEALIE_AUTHELIA_CLIENT_SECRET:?Set MEALIE_AUTHELIA_CLIENT_SECRET in .env}
+      OIDC_AUTO_REDIRECT: "false"
+      OIDC_ADMIN_GROUP: admins
+      OIDC_USER_GROUP: guests
+    volumes:
+      - ./data/mealie:/app/data
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mealie.rule=Host(`mealie.${PROJECT_DOMAIN:-devops.forageek.com}`)
+      - traefik.http.routers.mealie.entrypoints=websecure
+      - traefik.http.routers.mealie.tls.certresolver=cloudflare
+      - traefik.http.services.mealie.loadbalancer.server.port=9000
+
   excalidraw:
     image: excalidraw/excalidraw:${EXCALIDRAW_VERSION:-latest}
     restart: unless-stopped

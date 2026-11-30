@@ -4,7 +4,7 @@ De projectroot bevat één Docker Compose-stack voor Ubuntu: Traefik, Authelia, 
 
 ## Cloudflare vooraf instellen
 
-De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `excalidraw` en `authelia`, allemaal onder `devops.forageek.com`.
+De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `mealie`, `excalidraw` en `authelia`, allemaal onder `devops.forageek.com`.
 
 1. Maak een Cloudflare API-token voor Traefik met `Zone / DNS / Edit` en `Zone / Zone / Read`, beperkt tot zone `forageek.com`; zet dit in `CF_DNS_API_TOKEN`.
 2. Maak daarnaast een afzonderlijke token voor de DDNS-container met dezelfde beperkte zone-rechten. Zet deze in `CF_DDNS_API_TOKEN` en de Zone ID uit het domeinoverzicht in `CF_ZONE_ID`.
@@ -58,6 +58,8 @@ docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate pbkdf2 -
 
 Genereer op dezelfde manier een aparte WordPress OIDC-clientsecret en digest. Zet `Password` in `WORDPRESS_AUTHELIA_CLIENT_SECRET` en de `Digest` (tussen enkele quotes) in `WORDPRESS_AUTHELIA_CLIENT_SECRET_HASH` in `.env`. Gebruik nooit hetzelfde geheim voor beide clients.
 
+Genereer ook een aparte Mealie OIDC-clientsecret en digest. Zet `Password` in `MEALIE_AUTHELIA_CLIENT_SECRET` en de `Digest` (tussen enkele quotes) in `MEALIE_AUTHELIA_CLIENT_SECRET_HASH` in `.env`. `MEALIE_VERSION` bepaalt de Mealie image-tag (standaard `latest`).
+
 Bootstrap maakt een OIDC-HMAC-secret en een RSA-2048 ondertekeningssleutel aan in `data/authelia/secrets/` als deze nog niet bestaan. Bewaar deze map in back-ups; de sleutel moet stabiel blijven zodat bestaande OIDC-sessies/tokens valide blijven.
 
 Start alle containers met één commando:
@@ -72,13 +74,14 @@ De bootstrap controleert Docker Compose, verplichte configuratie en de rclone-re
 
 - **Authelia**: de portal staat op `https://authelia.devops.forageek.com`. De instellingen en toegangsregels staan in `authelia/configuration.yml`; de gebruikers komen uit de hashes in `.env`. Er is geen webconfiguratie of aparte databasecontainer nodig. Traefik ForwardAuth beveiligt WiGLE, Uptime Kuma en Excalidraw. De middleware staat in `traefik/dynamic/authelia.yml`. Als `PROJECT_DOMAIN` wijzigt, pas dan ook het cookie-domein en de Authelia-URL in `authelia/configuration.yml` aan.
 - **Linkwarden**: aanmelding verloopt via de Authelia-knop met OpenID Connect; lokale wachtwoordaanmelding is uitgeschakeld. Authelia maakt de eerste Linkwarden-account aan wanneer je de eerste keer inlogt. Linkwarden staat niet achter ForwardAuth zodat de OIDC-callback rechtstreeks bij de applicatie aankomt.
+- **Mealie**: open `https://mealie.devops.forageek.com` en meld aan via OpenID Connect. Eerste login maakt automatisch een Mealie-account aan; de Authelia-groep `admins` krijgt de Mealie-beheerrol en `guests` de gebruikersrol. Mealie staat niet achter ForwardAuth zodat de OIDC-callback rechtstreeks bij de applicatie aankomt. De data wordt persistent opgeslagen in `data/mealie`.
 - **WordPress**: open de hostname en voltooi de installatie. Publieke pagina's zijn toegankelijk zonder Authelia; WordPress beschermt `/wp-admin` met zijn eigen sessie. Installeer in WordPress de plugin **OpenID Connect Generic Client** van daggerhart. Stel bij **Settings → OpenID Connect Client** de loginmethode in op de OpenID Connect-knop, en configureer client-ID `wordpress`, het `WORDPRESS_AUTHELIA_CLIENT_SECRET`, scope `openid profile email offline_access`, endpoints `https://authelia.devops.forageek.com/api/oidc/{authorization,userinfo,token}`, identity key `sub`, nickname key `preferred_username`, email `{email}` en display name `{name}`. Schakel SSL-verificatie niet uit, zet refresh tokens aan en schakel lokale WordPress-wachtwoordaanmelding uit nadat SSO is bevestigd. De toegestane callback is `https://wordpress.devops.forageek.com/wp-admin/admin-ajax.php?action=openid-connect-authorize`. De database blijft alleen bereikbaar op het interne Compose-netwerk.
 - **Uptime Kuma**: maak de beheerder aan bij de eerste opening. De opslag gebruikt een lokale volume-map, geschikt voor SQLite-locking.
 - **WiGLE**: CSV-bestanden worden door de browser verwerkt en niet naar de server opgeslagen.
 - **Cloudflare DDNS**: controleer logs met `docker compose logs -f cloudflare-ddns`. De container werkt alleen het bestaande wildcard-A-record bij. Voeg geen AAAA-record toe tenzij je IPv6 afzonderlijk configureert.
 - **Excalidraw**: de self-hosted image is een editor; delen, samenwerking en serveropslag zijn niet beschikbaar. Exporteer tekeningen vanuit de browser.
 
-Authelia verwerkt de login centraal vóór afgeschermde applicaties en levert OIDC-aanmelding voor Linkwarden en WordPress. De WordPress-site blijft publiek bereikbaar; WordPress-login via `/wp-login.php` gebruikt Authelia. De architectuurpagina is publiek.
+Authelia verwerkt de login centraal vóór afgeschermde applicaties en levert OIDC-aanmelding voor Linkwarden, Mealie en WordPress. De WordPress-site blijft publiek bereikbaar; WordPress-login via `/wp-login.php` gebruikt Authelia. De architectuurpagina is publiek.
 
 ## Back-ups, herstel en updates
 

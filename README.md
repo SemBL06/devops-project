@@ -4,9 +4,9 @@ Eén Docker Compose-project voor een Ubuntu-thuisserver met `forageek.com`. De W
 
 ## Services
 
-Traefik, Authelia, WiGLE CSV Viewer, WordPress/MariaDB, Uptime Kuma, Linkwarden/PostgreSQL/Meilisearch, Excalidraw en de eigen statische architectuurpagina.
+Traefik, Authelia, WiGLE CSV Viewer, WordPress/MariaDB, Uptime Kuma, Linkwarden/PostgreSQL/Meilisearch, Mealie, Excalidraw en de eigen statische architectuurpagina.
 
-Applicaties krijgen een subdomein van de vorm `appName.devops.forageek.com`. De Cloudflare DDNS-container werkt het wildcard-A-record bij als je thuis-IP verandert. Traefik gebruikt Let’s Encrypt DNS-01; de DNS-records staan op DNS-only. Authelia beschermt geselecteerde applicaties via Traefik ForwardAuth en levert OIDC-aanmelding voor Linkwarden en WordPress; WordPress-pagina's en de statische architectuurpagina blijven publiek. Cloudflare, port-forwarding, configuratie en beheer staan in [DEPLOYMENT.md](DEPLOYMENT.md).
+Applicaties krijgen een subdomein van de vorm `appName.devops.forageek.com`. De Cloudflare DDNS-container werkt het wildcard-A-record bij als je thuis-IP verandert. Traefik gebruikt Let’s Encrypt DNS-01; de DNS-records staan op DNS-only. Authelia beschermt geselecteerde applicaties via Traefik ForwardAuth en levert OIDC-aanmelding voor Linkwarden, Mealie en WordPress; WordPress-pagina's en de statische architectuurpagina blijven publiek. Cloudflare, port-forwarding, configuratie en beheer staan in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Snel starten
 

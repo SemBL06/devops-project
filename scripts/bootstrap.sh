@@ -8,7 +8,7 @@ set -a
 # shellcheck disable=SC1091
 source .env
 set +a
-required_vars=(PROJECT_DOMAIN ACME_EMAIL CF_DNS_API_TOKEN DDNS_PUID DDNS_PGID CF_DDNS_API_TOKEN CF_ZONE_ID CF_RECORD_NAME AUTHELIA_SESSION_SECRET AUTHELIA_STORAGE_ENCRYPTION_KEY AUTHELIA_ADMIN_PASSWORD_HASH AUTHELIA_GUEST_PASSWORD_HASH AUTHELIA_ADMIN_EMAIL AUTHELIA_GUEST_EMAIL LINKWARDEN_POSTGRES_PASSWORD LINKWARDEN_NEXTAUTH_SECRET LINKWARDEN_MEILI_MASTER_KEY LINKWARDEN_AUTHELIA_CLIENT_SECRET LINKWARDEN_AUTHELIA_CLIENT_SECRET_HASH WORDPRESS_DB_PASSWORD WORDPRESS_DB_ROOT_PASSWORD WORDPRESS_AUTHELIA_CLIENT_SECRET WORDPRESS_AUTHELIA_CLIENT_SECRET_HASH BACKUP_ROOT RCLONE_CONFIG RCLONE_REMOTE)
+required_vars=(PROJECT_DOMAIN ACME_EMAIL CF_DNS_API_TOKEN DDNS_PUID DDNS_PGID CF_DDNS_API_TOKEN CF_ZONE_ID CF_RECORD_NAME AUTHELIA_SESSION_SECRET AUTHELIA_STORAGE_ENCRYPTION_KEY AUTHELIA_ADMIN_PASSWORD_HASH AUTHELIA_GUEST_PASSWORD_HASH AUTHELIA_ADMIN_EMAIL AUTHELIA_GUEST_EMAIL LINKWARDEN_POSTGRES_PASSWORD LINKWARDEN_NEXTAUTH_SECRET LINKWARDEN_MEILI_MASTER_KEY LINKWARDEN_AUTHELIA_CLIENT_SECRET LINKWARDEN_AUTHELIA_CLIENT_SECRET_HASH WORDPRESS_DB_PASSWORD WORDPRESS_DB_ROOT_PASSWORD WORDPRESS_AUTHELIA_CLIENT_SECRET WORDPRESS_AUTHELIA_CLIENT_SECRET_HASH MEALIE_AUTHELIA_CLIENT_SECRET MEALIE_AUTHELIA_CLIENT_SECRET_HASH BACKUP_ROOT RCLONE_CONFIG RCLONE_REMOTE)
 for name in "${required_vars[@]}"; do
   value="${!name:-}"
   [[ -n "$value" && "$value" != required && "$value" != *CHANGE_ME* ]] || fail "Set $name in .env before deploying."
@@ -46,13 +46,14 @@ remote_name="${RCLONE_REMOTE%%:*}"
 rclone listremotes | grep -Fxq "${remote_name}:" || fail "Rclone remote ${remote_name}: is not configured."
 rclone config show "$remote_name" | grep -Fxq 'type = crypt' || fail "Rclone remote ${remote_name}: must be a crypt remote."
 docker compose --env-file .env config --quiet || fail 'Compose configuration is invalid.'
-mkdir -p data/traefik data/cloudflare-ddns data/authelia/secrets data/wordpress/{database,html} data/uptime-kuma data/linkwarden/{postgres,meilisearch,storage} "$BACKUP_ROOT"
+mkdir -p data/traefik data/cloudflare-ddns data/authelia/secrets data/wordpress/{database,html} data/uptime-kuma data/linkwarden/{postgres,meilisearch,storage} data/mealie "$BACKUP_ROOT"
 umask 077
 [[ -s data/authelia/secrets/oidc_hmac_secret ]] || openssl rand -hex 32 > data/authelia/secrets/oidc_hmac_secret
 [[ -s data/authelia/secrets/oidc_rsa_private_key.pem ]] || openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out data/authelia/secrets/oidc_rsa_private_key.pem
 printf '%s' "$LINKWARDEN_AUTHELIA_CLIENT_SECRET_HASH" > data/authelia/secrets/linkwarden_client_secret_hash
 printf '%s' "$WORDPRESS_AUTHELIA_CLIENT_SECRET_HASH" > data/authelia/secrets/wordpress_client_secret_hash
-chmod 600 data/authelia/secrets/oidc_hmac_secret data/authelia/secrets/oidc_rsa_private_key.pem data/authelia/secrets/linkwarden_client_secret_hash data/authelia/secrets/wordpress_client_secret_hash
+printf '%s' "$MEALIE_AUTHELIA_CLIENT_SECRET_HASH" > data/authelia/secrets/mealie_client_secret_hash
+chmod 600 data/authelia/secrets/oidc_hmac_secret data/authelia/secrets/oidc_rsa_private_key.pem data/authelia/secrets/linkwarden_client_secret_hash data/authelia/secrets/wordpress_client_secret_hash data/authelia/secrets/mealie_client_secret_hash
 {
   printf 'users:\n'
   printf '  admin:\n    disabled: false\n    displayname: %s\n    email: %s\n    password: "%s"\n    groups:\n      - admins\n' \
