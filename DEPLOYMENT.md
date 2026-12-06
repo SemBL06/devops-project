@@ -4,7 +4,7 @@ De projectroot bevat één Docker Compose-stack voor Ubuntu: Traefik, Authelia, 
 
 ## Cloudflare vooraf instellen
 
-De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `mealie`, `excalidraw` en `authelia`, allemaal onder `devops.forageek.com`.
+De app-adressen zijn `architecture`, `wigle`, `wordpress`, `uptime`, `linkwarden`, `mealie`, `excalidraw` en `authelia`, in dit voorbeeld allemaal onder `devops.forageek.com`.
 
 1. Maak een Cloudflare API-token voor Traefik met `Zone / DNS / Edit` en `Zone / Zone / Read`, beperkt tot zone `forageek.com`; zet dit in `CF_DNS_API_TOKEN`.
 2. Maak daarnaast een afzonderlijke token voor de DDNS-container met dezelfde beperkte zone-rechten. Zet deze in `CF_DDNS_API_TOKEN` en de Zone ID uit het domeinoverzicht in `CF_ZONE_ID`.
@@ -25,7 +25,7 @@ Volg de stappen van de officiële documentatie: [Docker Docs](https://docs.docke
 
 ### Rclone
 
-Rclone is software om makkelijk je server te verbinden aan Cloud storage. In dit voorbeeld wordt gebruik gemaakt van Google Cloud.
+Rclone is software om makkelijk je server te verbinden aan Cloud storage. In dit voorbeeld wordt gebruik gemaakt van Google Drive.
 
 #### Installatie
 

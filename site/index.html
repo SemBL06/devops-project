@@ -548,10 +548,10 @@
             <h3>Server en bereikbaarheid</h3>
             <p>
               De containers draaien op een Ubuntu-thuisserver die ik zelf
-              beheer. Cloudflare DDNS past het wildcard-A-record aan wanneer het
-              publieke IP wijzigt. De router stuurt TCP 80 en 443 door naar de
-              server. Traefik forceert HTTPS en vraagt wildcardcertificaten aan
-              met DNS-01.
+              beheer. Cloudflare DDNS (waar ook de domeinnaam staat) past het
+              wildcard-A-record aan wanneer het publieke IP wijzigt. De router
+              stuurt TCP 80 en 443 door naar de server. Traefik forceert HTTPS
+              en vraagt wildcardcertificaten aan met DNS-01.
             </p>
           </article>
           <article>
@@ -596,7 +596,9 @@
             <h3>Zelf proberen?</h3>
             <p>
               Bekijk
-              <code>./DEPLOYMENT.MD</code> om snel te beginnen!
+              <code>./DEPLOYMENT.MD</code> om snel te beginnen! Hierin staan de
+              voorbereidingen voor Cloudflare, alsook hoe je de
+              <code>.env</code> juist invult.
             </p>
           </article>
         </div>
