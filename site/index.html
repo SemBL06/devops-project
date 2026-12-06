@@ -132,7 +132,8 @@
                 <h4>algemeen doel</h4>
                 <p>
                   Een eigen webapp om WiGLE-CSV-bestanden te bekijken, filteren
-                  en exporteren.
+                  en exporteren. WiGLE is een wardriving (zoeken naar kwetsbare
+                  wifi netwerken) app op je telefoon.
                 </p>
               </div>
               <div>
@@ -146,9 +147,11 @@
               <div>
                 <h4>technische opmerkingen</h4>
                 <p>
-                  De CSV-verwerking gebeurt volledig in de browser. De server
-                  bewaart de bestanden niet. De app is zelf geschreven en wordt
-                  via Traefik en Authelia aangeboden.
+                  De CSV-verwerking gebeurt volledig in de browser om de
+                  workload op de server te minimaliseren. De server bewaart de
+                  bestanden niet. De app is zelf geschreven en wordt via Traefik
+                  en Authelia aangeboden. Ik wil deze service alleen door mezelf
+                  gebruiken, Traefik als reverse proxy.
                 </p>
               </div>
             </div>
@@ -226,9 +229,9 @@
               <div>
                 <h4>motivatie</h4>
                 <p>
-                  Een overzicht van je projecten zou verplicht moeten zijn. Ik
-                  krijg een melding binnen als er iets mis is via Discord, zodat
-                  ik snel kan ingrijpen.
+                  Ik vind dat een overzicht van de status van je projecten
+                  verplicht zou moeten zijn. Als er iets mis gaat, krijg ik een
+                  melding via Discord, zodat ik snel kan ingrijpen.
                 </p>
               </div>
               <div>
@@ -236,6 +239,7 @@
                 <p>
                   De lokale data staat in een persistente map. De service is via
                   Authelia afgeschermd en kan de publieke endpoints controleren.
+                  De berichten naar Discord worden geregeld met een webhook.
                 </p>
               </div>
             </div>
@@ -266,8 +270,9 @@
                 <p>
                   Ik vind Chrome labels te beperkt. Bijvoorbeeld, ik moest voor
                   school een onderzoek doen naar cyberaanvallen samen met iemand
-                  anders. Normaal sturen we elkaar op Discord alle bronnen,
-                  terwijl we ze nu overzichtelijk kunnen samen plaatsen.
+                  anders. Normaal sturen we elkaar op Discord alle bronnen wat
+                  snel onoverzichtelijk wordt. Nu, hebben we ze overzichtelijk
+                  kunnen samen plaatsen.
                 </p>
               </div>
               <div>
@@ -425,7 +430,7 @@
                   Super handig om verschillende websites op dezelfde poort te
                   linken aan een domeinnaam. Ik gebruikte vroeger Nginx, terwijl
                   Traefik veel meer opties biedt, dus ga ik later met mijn
-                  andere projecten overstappen.
+                  andere projecten ernaar overstappen.
                 </p>
               </div>
               <div>
@@ -434,7 +439,7 @@
                   Traefik verkrijgt wildcardcertificaten via Let’s Encrypt
                   DNS-01 en Cloudflare. Een beperkte Docker-socketproxy geeft
                   Traefik containerinformatie zonder rechtstreekse
-                  schrijfrechten op de Docker-socket.
+                  schrijfrechten op de Docker-socket uit veiligheid.
                 </p>
               </div>
             </div>
@@ -460,7 +465,8 @@
                 <h4>motivatie</h4>
                 <p>
                   Mijn Extern IP verandert constant. Het is dus logisch om DDNS
-                  toe te passen om online te blijven.
+                  toe te passen om online te blijven. Ik krijg een melding via
+                  Discord bij verandering.
                 </p>
               </div>
               <div>
@@ -469,7 +475,8 @@
                   De container werkt het bestaande wildcard-A-record elke vijf
                   minuten bij met een beperkte Cloudflare-token. De DNS-records
                   staan op DNS-only; inkomende verbindingen gaan via de router
-                  naar poort 80 en 443.
+                  naar poort 80 en 443. Elke keer dat mijn extern IP-adres
+                  verandert krijg ik een melding op Discord via een webhook.
                 </p>
               </div>
             </div>
@@ -500,7 +507,8 @@
                   Ik gebruik vaak recepten van het internet, maar deze staan vol
                   met advertenties en zijn niet snel meer terug te vinden.
                   Daarom ben ik er fan van. De applicatie staat niet achter
-                  Authelia, omdat ik sommige recepten wil delen met anderen.
+                  Authelia, omdat ik sommige recepten wil delen met anderen
+                  zonder account. Inloggen is wel beveiligd.
                 </p>
               </div>
               <div>
@@ -577,11 +585,19 @@
               deploymentbestanden. Snapshots worden lokaal bewaard en via rclone
               naar een versleutelde cloudremote gekopieerd. Een aparte gemounte
               schijf kan worden ingesteld via <code>BACKUP_MOUNT</code> en
-              <code>BACKUP_ROOT</code>, maar is optioneel. Retentie: 30
-              dagelijkse en 12 maandelijkse snapshots.
+              <code>BACKUP_ROOT</code>, maar is optioneel. Standaard retentie:
+              30 dagelijkse en 12 maandelijkse snapshots.
             </p>
             <code>./scripts/backup.sh</code>
             <code>./scripts/recover.sh &lt;backup-id&gt;</code>
+          </article>
+          <article>
+            <span class="step">05</span>
+            <h3>Zelf proberen?</h3>
+            <p>
+              Bekijk
+              <code>./DEPLOYMENT.MD</code> om snel te beginnen!
+            </p>
           </article>
         </div>
         <p class="footnote">
