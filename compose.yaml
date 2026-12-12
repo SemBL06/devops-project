@@ -11,7 +11,10 @@ services:
       CF_ZONE_ID: ${CF_ZONE_ID:?Set CF_ZONE_ID in .env}
       CF_RECORD_NAME: ${CF_RECORD_NAME:-*.devops.forageek.com}
       CF_TTL: "1"
-      CF_PROXY: "true"
+      # App hostnames are multi-level (app.devops.example.com); Cloudflare's
+      # standard Universal SSL certificate does not cover them in a full zone.
+      # Keep DNS-only so Traefik's Let's Encrypt wildcard certificate is served.
+      CF_PROXY: "false"
       DDNS_SCHEDULE: ${DDNS_SCHEDULE:-5m}
       RUN_ON_START: "true"
       DISCORD_URI: ${DISCORD_URI:-}
