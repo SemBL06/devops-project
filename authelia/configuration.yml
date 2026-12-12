@@ -55,22 +55,16 @@ regulation:
 
 identity_providers:
   oidc:
-    hmac_secret: { { secret "/config/secrets/oidc_hmac_secret" } }
+    hmac_secret: {{ secret "/config/secrets/oidc_hmac_secret" }}
     jwks:
       - key_id: "linkwarden-rs256"
         algorithm: "RS256"
         use: "sig"
-        key:
-          {
-            {
-              secret "/config/secrets/oidc_rsa_private_key.pem" | mindent 10 "|" | msquote,
-            },
-          }
+        key: {{ secret "/config/secrets/oidc_rsa_private_key.pem" | mindent 10 "|" | msquote }}
     clients:
       - client_id: "linkwarden"
         client_name: "Linkwarden"
-        client_secret:
-          { { secret "/config/secrets/linkwarden_client_secret_hash" } }
+        client_secret: {{ secret "/config/secrets/linkwarden_client_secret_hash" }}
         public: false
         authorization_policy: "one_factor"
         require_pkce: false
@@ -92,8 +86,7 @@ identity_providers:
         token_endpoint_auth_method: "client_secret_basic"
       - client_id: "wordpress"
         client_name: "WordPress"
-        client_secret:
-          { { secret "/config/secrets/wordpress_client_secret_hash" } }
+        client_secret: {{ secret "/config/secrets/wordpress_client_secret_hash" }}
         public: false
         authorization_policy: "one_factor"
         require_pkce: false
@@ -115,8 +108,7 @@ identity_providers:
         token_endpoint_auth_method: "client_secret_post"
       - client_id: "mealie"
         client_name: "Mealie"
-        client_secret:
-          { { secret "/config/secrets/mealie_client_secret_hash" } }
+        client_secret: {{ secret "/config/secrets/mealie_client_secret_hash" }}
         public: false
         authorization_policy: "one_factor"
         require_pkce: true
