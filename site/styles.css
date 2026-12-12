@@ -358,6 +358,20 @@ a {
   color: #d4b881;
   font-style: italic;
 }
+.service-screenshot {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 4px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #303136;
+}
+.service-screenshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
 .deployment-grid {
   display: grid;
