@@ -20,3 +20,6 @@ Vul eerst `.env` in en controleer dat rclone beschikbaar is. Een aparte back-ups
 - Systemd timers installeren: `sudo ./scripts/install-timers.sh`
 
 De stackconfiguratie staat in `compose.yaml`. Gebruik `docker compose down` om te stoppen; `docker compose down -v` verwijdert persistente volumes.
+
+## Leerkracht
+Voor inloggegevens, kijk in de uploadzone.
