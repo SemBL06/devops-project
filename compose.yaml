@@ -267,8 +267,7 @@ services:
     image: nginx:1.29-alpine
     restart: unless-stopped
     volumes:
-      - ./site/index.html:/usr/share/nginx/html/index.html:ro
-      - ./site/styles.css:/usr/share/nginx/html/styles.css:ro
+      - ./site:/usr/share/nginx/html:ro
     networks: [proxy]
     labels:
       - traefik.enable=true
