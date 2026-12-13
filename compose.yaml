@@ -43,8 +43,6 @@ services:
     depends_on:
       - docker-socket-proxy
     command:
-      - --api.dashboard=true
-      - --api.insecure=false
       - --providers.docker=true
       - --providers.docker.endpoint=tcp://docker-socket-proxy:2375
       - --providers.docker.exposedbydefault=false
